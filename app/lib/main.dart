@@ -354,6 +354,7 @@ class _Index32DashboardState extends State<Index32Dashboard> {
                 k1: 'spot',
                 k2: 'vwap',
                 price: true,
+                dash2: [6, 4],
               ),
               const SizedBox(height: 12),
               _OiLineChartCard(
@@ -407,18 +408,6 @@ class _Index32DashboardState extends State<Index32Dashboard> {
               const SizedBox(height: 12),
               _OiLineChartCard(
                 rows: _rows,
-                title: 'Above Anchor (16) Volume Δ (0-Base)',
-                l1: 'Above PE Vol',
-                c1: Colors.greenAccent,
-                l2: 'Above CE Vol',
-                c2: Colors.redAccent,
-                k1: 'above_pe_vol_0',
-                k2: 'above_ce_vol_0',
-                zero: true,
-              ),
-              const SizedBox(height: 12),
-              _OiLineChartCard(
-                rows: _rows,
                 title: 'Below Anchor (16) OI Δ (0-Base)',
                 l1: 'Below PE OI',
                 c1: Colors.greenAccent,
@@ -426,18 +415,6 @@ class _Index32DashboardState extends State<Index32Dashboard> {
                 c2: Colors.redAccent,
                 k1: 'below_pe_oi_0',
                 k2: 'below_ce_oi_0',
-                zero: true,
-              ),
-              const SizedBox(height: 12),
-              _OiLineChartCard(
-                rows: _rows,
-                title: 'Below Anchor (16) Volume Δ (0-Base)',
-                l1: 'Below PE Vol',
-                c1: Colors.greenAccent,
-                l2: 'Below CE Vol',
-                c2: Colors.redAccent,
-                k1: 'below_pe_vol_0',
-                k2: 'below_ce_vol_0',
                 zero: true,
               ),
             ],
@@ -503,6 +480,7 @@ class _OiLineChartCard extends StatelessWidget {
   final bool price;
   final bool zero;
   final String suffix;
+  final List<int>? dash2;
 
   const _OiLineChartCard({
     required this.rows,
@@ -516,6 +494,7 @@ class _OiLineChartCard extends StatelessWidget {
     this.price = false,
     this.zero = false,
     this.suffix = '',
+    this.dash2,
   });
 
   String _compact(double v) {
@@ -617,16 +596,17 @@ class _OiLineChartCard extends StatelessWidget {
                 lineBarsData: [
                   LineChartBarData(
                     spots: s1,
-                    isCurved: true,
+                    isCurved: !price,
                     color: c1,
-                    barWidth: 2.2,
+                    barWidth: price ? 2.8 : 2.2,
                     dotData: const FlDotData(show: false),
                   ),
                   LineChartBarData(
                     spots: s2,
-                    isCurved: true,
+                    isCurved: !price,
                     color: c2,
-                    barWidth: 2.2,
+                    barWidth: price ? 1.9 : 2.2,
+                    dashArray: dash2,
                     dotData: const FlDotData(show: false),
                   ),
                 ],
