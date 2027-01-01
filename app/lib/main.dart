@@ -40,7 +40,7 @@ class Index32Dashboard extends StatefulWidget {
 
 class _Index32DashboardState extends State<Index32Dashboard> {
   static const String baseUrl = 'https://nifty-banknifty-oi-bot.onrender.com';
-  static const String apiKey = 'YOUR_API_SECRET_KEY';
+  static const String apiKey = '56e46365a3fac4be98fe48060da752020aa442671081cfca';
 
   String _symbol = 'NIFTY';
   String _expiry = 'AUTO';
