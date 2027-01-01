@@ -394,28 +394,9 @@ class _Index32DashboardState extends State<Index32Dashboard> {
                 suffix: '%',
               ),
               const SizedBox(height: 12),
-              _OiLineChartCard(
+              _BuyerSellerFourLineChartCard(
                 rows: _rows,
-                title: 'Above Anchor (16) OI Δ (0-Base)',
-                l1: 'Above PE OI',
-                c1: Colors.greenAccent,
-                l2: 'Above CE OI',
-                c2: Colors.redAccent,
-                k1: 'above_pe_oi_0',
-                k2: 'above_ce_oi_0',
-                zero: true,
-              ),
-              const SizedBox(height: 12),
-              _OiLineChartCard(
-                rows: _rows,
-                title: 'Below Anchor (16) OI Δ (0-Base)',
-                l1: 'Below PE OI',
-                c1: Colors.greenAccent,
-                l2: 'Below CE OI',
-                c2: Colors.redAccent,
-                k1: 'below_pe_oi_0',
-                k2: 'below_ce_oi_0',
-                zero: true,
+                title: '32-Strike Buyer vs Seller Cumulative OI Δ (0-Base)',
               ),
             ],
           ],
@@ -609,6 +590,151 @@ class _OiLineChartCard extends StatelessWidget {
                     dashArray: dash2,
                     dotData: const FlDotData(show: false),
                   ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BuyerSellerFourLineChartCard extends StatelessWidget {
+  final List<dynamic> rows;
+  final String title;
+
+  const _BuyerSellerFourLineChartCard({
+    required this.rows,
+    required this.title,
+  });
+
+  String _compact(double v) {
+    final a = v.abs();
+    if (a >= 1000000) return '${(v / 1000000).toStringAsFixed(2)}M';
+    if (a >= 1000) return '${(v / 1000).toStringAsFixed(1)}K';
+    return v.toStringAsFixed(0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const keys = [
+      'ce_buyer_oi_0',
+      'ce_seller_oi_0',
+      'pe_buyer_oi_0',
+      'pe_seller_oi_0',
+    ];
+    const labels = [
+      'CE Buyer',
+      'CE Seller',
+      'PE Buyer',
+      'PE Seller',
+    ];
+    const colors = [
+      Colors.greenAccent,
+      Colors.redAccent,
+      Colors.cyanAccent,
+      Colors.amber,
+    ];
+
+    final series = List.generate(4, (_) => <FlSpot>[]);
+    final latestVals = List<double>.filled(4, 0.0);
+    double minY = 0;
+    double maxY = 0;
+
+    for (int i = 0; i < rows.length; i++) {
+      final r = _m(rows[i]);
+      for (int k = 0; k < 4; k++) {
+        final v = _d(r[keys[k]]);
+        series[k].add(FlSpot(i.toDouble(), v));
+        latestVals[k] = v;
+        if (v < minY) minY = v;
+        if (v > maxY) maxY = v;
+      }
+    }
+
+    final pad = (maxY - minY) == 0 ? 10.0 : (maxY - minY) * 0.12;
+    minY -= pad;
+    maxY += pad;
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF14181E),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 14,
+            runSpacing: 6,
+            children: [
+              for (int k = 0; k < 4; k++)
+                _LegendDot(
+                  label: '${labels[k]}: ${_compact(latestVals[k])}',
+                  color: colors[k],
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 220,
+            child: LineChart(
+              LineChartData(
+                minY: minY,
+                maxY: maxY,
+                gridData: FlGridData(
+                  show: true,
+                  drawVerticalLine: false,
+                  getDrawingHorizontalLine: (v) => FlLine(
+                    color: v.abs() < 0.0001 ? Colors.white38 : Colors.white10,
+                    strokeWidth: v.abs() < 0.0001 ? 1.2 : 1,
+                  ),
+                ),
+                borderData: FlBorderData(show: false),
+                titlesData: FlTitlesData(
+                  topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  leftTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      reservedSize: 56,
+                      getTitlesWidget: (v, _) => Text(
+                        _compact(v),
+                        style: const TextStyle(color: Colors.white54, fontSize: 10),
+                      ),
+                    ),
+                  ),
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      interval: (rows.length / 4).clamp(1, double.infinity),
+                      getTitlesWidget: (v, _) {
+                        final i = v.toInt();
+                        if (i < 0 || i >= rows.length) return const SizedBox.shrink();
+                        final ts = _m(rows[i])['ts_minute'].toString();
+                        final t = ts.contains(' ') ? ts.split(' ').last : ts;
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(t, style: const TextStyle(color: Colors.white54, fontSize: 10)),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                lineBarsData: [
+                  for (int k = 0; k < 4; k++)
+                    LineChartBarData(
+                      spots: series[k],
+                      isCurved: true,
+                      color: colors[k],
+                      barWidth: 2.2,
+                      dotData: const FlDotData(show: false),
+                    ),
                 ],
               ),
             ),
