@@ -12,8 +12,9 @@ void main() {
 double _d(dynamic v, [double f = 0.0]) =>
     v is num ? v.toDouble() : double.tryParse(v?.toString() ?? '') ?? f;
 
-Map<String, dynamic> _m(dynamic v) =>
-    v is Map<String, dynamic> ? v : (v is Map ? v.map((k, val) => MapEntry(k.toString(), val)) : {});
+Map<String, dynamic> _m(dynamic v) => v is Map<String, dynamic>
+    ? v
+    : (v is Map ? v.map((k, val) => MapEntry(k.toString(), val)) : {});
 
 class Index32App extends StatelessWidget {
   const Index32App({super.key});
@@ -56,14 +57,18 @@ class _Index32DashboardState extends State<Index32Dashboard> {
 
   Map<String, String> get _headers => {
         'Content-Type': 'application/json',
-        if (apiKey.isNotEmpty && apiKey != 'YOUR_API_SECRET_KEY') 'x-api-key': apiKey,
+        if (apiKey.isNotEmpty && apiKey != 'YOUR_API_SECRET_KEY')
+          'x-api-key': apiKey,
       };
 
   @override
   void initState() {
     super.initState();
     _fetch();
-    _timer = Timer.periodic(const Duration(seconds: 30), (_) => _fetch(silent: true));
+    _timer = Timer.periodic(
+      const Duration(seconds: 30),
+      (_) => _fetch(silent: true),
+    );
   }
 
   @override
@@ -79,7 +84,10 @@ class _Index32DashboardState extends State<Index32Dashboard> {
     });
     try {
       await http
-          .post(Uri.parse('$baseUrl/api/refresh?symbol=$_symbol&expiry=$_expiry'), headers: _headers)
+          .post(
+            Uri.parse('$baseUrl/api/refresh?symbol=$_symbol&expiry=$_expiry'),
+            headers: _headers,
+          )
           .timeout(const Duration(seconds: 25));
     } catch (_) {}
     await _fetch();
@@ -89,17 +97,31 @@ class _Index32DashboardState extends State<Index32Dashboard> {
     if (!silent && mounted) setState(() => _loading = true);
     final q = <String, String>{'symbol': _symbol};
     if (_expiry != 'AUTO') q['expiry_code'] = _expiry;
-    if (_session != null && _session!.isNotEmpty) q['session_filter'] = _session!;
+    if (_session != null && _session!.isNotEmpty) {
+      q['session_filter'] = _session!;
+    }
 
     try {
-      final res = await http.get(Uri.parse('$baseUrl/api/dashboard').replace(queryParameters: q), headers: _headers).timeout(const Duration(seconds: 40));
+      final res = await http
+          .get(
+            Uri.parse('$baseUrl/api/dashboard').replace(queryParameters: q),
+            headers: _headers,
+          )
+          .timeout(const Duration(seconds: 40));
       if (res.statusCode != 200) throw Exception('HTTP ${res.statusCode}');
       final decoded = _m(jsonDecode(res.body));
       if (!mounted) return;
 
-      final exps = ((decoded['available_expiries'] as List?) ?? []).map((e) => e.toString()).where((e) => e.isNotEmpty).toSet().toList();
+      final exps = ((decoded['available_expiries'] as List?) ?? [])
+          .map((e) => e.toString())
+          .where((e) => e.isNotEmpty)
+          .toSet()
+          .toList();
       if (!exps.contains('AUTO')) exps.add('AUTO');
-      final sess = ((decoded['available_oi_sessions'] as List?) ?? []).map((e) => e.toString()).where((e) => e.isNotEmpty).toList();
+      final sess = ((decoded['available_oi_sessions'] as List?) ?? [])
+          .map((e) => e.toString())
+          .where((e) => e.isNotEmpty)
+          .toList();
 
       setState(() {
         _data = decoded;
@@ -145,7 +167,10 @@ class _Index32DashboardState extends State<Index32Dashboard> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('$_symbol 32-Strike Live OI', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+            Text(
+              '$_symbol 32-Strike Live OI',
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+            ),
             Text(
               'Session: ${_session ?? "-"} • Anchor (09:25): ${anc > 0 ? anc.toStringAsFixed(0) : "Pending"}',
               style: const TextStyle(fontSize: 11, color: Colors.white60),
@@ -155,7 +180,13 @@ class _Index32DashboardState extends State<Index32Dashboard> {
         actions: [
           IconButton(
             onPressed: _loading ? null : _refreshNow,
-            icon: _loading ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.refresh, color: Colors.greenAccent),
+            icon: _loading
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.refresh, color: Colors.greenAccent),
           ),
         ],
       ),
@@ -184,31 +215,72 @@ class _Index32DashboardState extends State<Index32Dashboard> {
               const SizedBox(height: 10),
               Container(
                 padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(color: Colors.red.shade900.withOpacity(0.85), borderRadius: BorderRadius.circular(10)),
+                decoration: BoxDecoration(
+                  color: Colors.red.shade900.withOpacity(0.85),
+                  borderRadius: BorderRadius.circular(10),
+                ),
                 child: Text(_errMsg!, style: const TextStyle(fontSize: 12)),
               ),
             ],
             const SizedBox(height: 10),
             Container(
               padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: const Color(0xFF14181E), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white12)),
+              decoration: BoxDecoration(
+                color: const Color(0xFF14181E),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: Colors.white12),
+              ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('SPOT / VWAP', style: TextStyle(color: Colors.white54, fontSize: 11)),
-                      Text(spot.toStringAsFixed(2), style: const TextStyle(color: Colors.amber, fontSize: 24, fontWeight: FontWeight.bold)),
-                      Text('VWAP: ${vwap.toStringAsFixed(2)}', style: const TextStyle(color: Colors.cyanAccent, fontSize: 12)),
+                      const Text(
+                        'SPOT / VWAP',
+                        style: TextStyle(color: Colors.white54, fontSize: 11),
+                      ),
+                      Text(
+                        spot.toStringAsFixed(2),
+                        style: const TextStyle(
+                          color: Colors.amber,
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        'VWAP: ${vwap.toStringAsFixed(2)}',
+                        style: const TextStyle(
+                          color: Colors.cyanAccent,
+                          fontSize: 12,
+                        ),
+                      ),
                     ],
                   ),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Text(signal, style: TextStyle(color: isBull ? Colors.greenAccent : Colors.redAccent, fontWeight: FontWeight.bold)),
-                      Text('PE Δ0: ${_compact(pe0)}', style: const TextStyle(color: Colors.greenAccent, fontSize: 12)),
-                      Text('CE Δ0: ${_compact(ce0)}', style: const TextStyle(color: Colors.redAccent, fontSize: 12)),
+                      Text(
+                        signal,
+                        style: TextStyle(
+                          color: isBull ? Colors.greenAccent : Colors.redAccent,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        'PE Δ0: ${_compact(pe0)}',
+                        style: const TextStyle(
+                          color: Colors.greenAccent,
+                          fontSize: 12,
+                        ),
+                      ),
+                      Text(
+                        'CE Δ0: ${_compact(ce0)}',
+                        style: const TextStyle(
+                          color: Colors.redAccent,
+                          fontSize: 12,
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -217,66 +289,251 @@ class _Index32DashboardState extends State<Index32Dashboard> {
             const SizedBox(height: 10),
             Row(
               children: [
-                Expanded(child: _dd('Expiry', _expiry, _expiries, (v) { if (v != null) { setState(() => _expiry = v); _fetch(); } })),
+                Expanded(
+                  child: _DropdownBox(
+                    label: 'Expiry',
+                    val: _expiry,
+                    items: _expiries,
+                    onChanged: (v) {
+                      if (v != null) {
+                        setState(() => _expiry = v);
+                        _fetch();
+                      }
+                    },
+                  ),
+                ),
                 if (_sessions.isNotEmpty) ...[
                   const SizedBox(width: 10),
-                  Expanded(child: _dd('Session', _session ?? _sessions.first, _sessions, (v) { if (v != null) { setState(() => _session = v); _fetch(); } })),
+                  Expanded(
+                    child: _DropdownBox(
+                      label: 'Session',
+                      val: _session ?? _sessions.first,
+                      items: _sessions,
+                      onChanged: (v) {
+                        if (v != null) {
+                          setState(() => _session = v);
+                          _fetch();
+                        }
+                      },
+                    ),
+                  ),
                 ],
               ],
             ),
             const SizedBox(height: 12),
             if (_rows.length < 2)
-              const SizedBox(height: 180, child: Center(child: Text('09:25 नंतर डेटा जमा होत आहे...', style: TextStyle(color: Colors.white70))))
+              const SizedBox(
+                height: 180,
+                child: Center(
+                  child: Text(
+                    '09:25 नंतर डेटा जमा होत आहे...',
+                    style: TextStyle(color: Colors.white70),
+                  ),
+                ),
+              )
             else ...[
-              _chart('32-Strike Cumulative OI Δ (0-Base)', 'PE Δ OI', Colors.greenAccent, 'CE Δ OI', Colors.redAccent, 'pe_oi_chg_0', 'ce_oi_chg_0', zero: true),
+              _OiLineChartCard(
+                rows: _rows,
+                title: '32-Strike Cumulative OI Δ (0-Base)',
+                l1: 'PE Δ OI',
+                c1: Colors.greenAccent,
+                l2: 'CE Δ OI',
+                c2: Colors.redAccent,
+                k1: 'pe_oi_chg_0',
+                k2: 'ce_oi_chg_0',
+                zero: true,
+              ),
               const SizedBox(height: 12),
-              _chart('$_symbol Spot vs VWAP', 'Spot', Colors.amber, 'VWAP', Colors.cyanAccent, 'spot', 'vwap', price: true),
+              _OiLineChartCard(
+                rows: _rows,
+                title: '$_symbol Spot vs VWAP',
+                l1: 'Spot',
+                c1: Colors.amber,
+                l2: 'VWAP',
+                c2: Colors.cyanAccent,
+                k1: 'spot',
+                k2: 'vwap',
+                price: true,
+              ),
               const SizedBox(height: 12),
-              _chart('32-Strike Cumulative Volume Δ (0-Base)', 'PE Δ Vol', Colors.greenAccent, 'CE Δ Vol', Colors.redAccent, 'pe_vol_chg_0', 'ce_vol_chg_0', zero: true),
+              _OiLineChartCard(
+                rows: _rows,
+                title: '32-Strike Cumulative Volume Δ (0-Base)',
+                l1: 'PE Δ Vol',
+                c1: Colors.greenAccent,
+                l2: 'CE Δ Vol',
+                c2: Colors.redAccent,
+                k1: 'pe_vol_chg_0',
+                k2: 'ce_vol_chg_0',
+                zero: true,
+              ),
               const SizedBox(height: 12),
-              _chart('32-Strike Cumulative Premium Δ (0-Base)', 'PE Δ Prem', Colors.greenAccent, 'CE Δ Prem', Colors.redAccent, 'pe_prem_chg_0', 'ce_prem_chg_0', zero: true),
+              _OiLineChartCard(
+                rows: _rows,
+                title: '32-Strike Cumulative Premium Δ (0-Base)',
+                l1: 'PE Δ Prem',
+                c1: Colors.greenAccent,
+                l2: 'CE Δ Prem',
+                c2: Colors.redAccent,
+                k1: 'pe_prem_chg_0',
+                k2: 'ce_prem_chg_0',
+                zero: true,
+              ),
               const SizedBox(height: 12),
-              _chart('32-Strike Cumulative Δ IV (0-Base)', 'PE Δ IV', Colors.greenAccent, 'CE Δ IV', Colors.redAccent, 'pe_iv_chg_0', 'ce_iv_chg_0', zero: true, suffix: '%'),
+              _OiLineChartCard(
+                rows: _rows,
+                title: '32-Strike Cumulative Δ IV (0-Base)',
+                l1: 'PE Δ IV',
+                c1: Colors.greenAccent,
+                l2: 'CE Δ IV',
+                c2: Colors.redAccent,
+                k1: 'pe_iv_chg_0',
+                k2: 'ce_iv_chg_0',
+                zero: true,
+                suffix: '%',
+              ),
               const SizedBox(height: 12),
-              _chart('Above Anchor (16) OI Δ (0-Base)', 'Above PE OI', Colors.greenAccent, 'Above CE OI', Colors.redAccent, 'above_pe_oi_0', 'above_ce_oi_0', zero: true),
+              _OiLineChartCard(
+                rows: _rows,
+                title: 'Above Anchor (16) OI Δ (0-Base)',
+                l1: 'Above PE OI',
+                c1: Colors.greenAccent,
+                l2: 'Above CE OI',
+                c2: Colors.redAccent,
+                k1: 'above_pe_oi_0',
+                k2: 'above_ce_oi_0',
+                zero: true,
+              ),
               const SizedBox(height: 12),
-              _chart('Above Anchor (16) Volume Δ (0-Base)', 'Above PE Vol', Colors.greenAccent, 'Above CE Vol', Colors.redAccent, 'above_pe_vol_0', 'above_ce_vol_0', zero: true),
+              _OiLineChartCard(
+                rows: _rows,
+                title: 'Above Anchor (16) Volume Δ (0-Base)',
+                l1: 'Above PE Vol',
+                c1: Colors.greenAccent,
+                l2: 'Above CE Vol',
+                c2: Colors.redAccent,
+                k1: 'above_pe_vol_0',
+                k2: 'above_ce_vol_0',
+                zero: true,
+              ),
               const SizedBox(height: 12),
-              _chart('Below Anchor (16) OI Δ (0-Base)', 'Below PE OI', Colors.greenAccent, 'Below CE OI', Colors.redAccent, 'below_pe_oi_0', 'below_ce_oi_0', zero: true),
+              _OiLineChartCard(
+                rows: _rows,
+                title: 'Below Anchor (16) OI Δ (0-Base)',
+                l1: 'Below PE OI',
+                c1: Colors.greenAccent,
+                l2: 'Below CE OI',
+                c2: Colors.redAccent,
+                k1: 'below_pe_oi_0',
+                k2: 'below_ce_oi_0',
+                zero: true,
+              ),
               const SizedBox(height: 12),
-              _chart('Below Anchor (16) Volume Δ (0-Base)', 'Below PE Vol', Colors.greenAccent, 'Below CE Vol', Colors.redAccent, 'below_pe_vol_0', 'below_ce_vol_0', zero: true),
+              _OiLineChartCard(
+                rows: _rows,
+                title: 'Below Anchor (16) Volume Δ (0-Base)',
+                l1: 'Below PE Vol',
+                c1: Colors.greenAccent,
+                l2: 'Below CE Vol',
+                c2: Colors.redAccent,
+                k1: 'below_pe_vol_0',
+                k2: 'below_ce_vol_0',
+                zero: true,
+              ),
             ],
           ],
         ),
       ),
     );
   }
+}
 
-  Widget _dd(String label, String val, List<String> items, ValueChanged<String?> onChanged) {
+class _DropdownBox extends StatelessWidget {
+  final String label;
+  final String val;
+  final List<String> items;
+  final ValueChanged<String?> onChanged;
+
+  const _DropdownBox({
+    required this.label,
+    required this.val,
+    required this.items,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     final safe = items.contains(val) ? val : items.first;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(color: const Color(0xFF14181E), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white12)),
+      decoration: BoxDecoration(
+        color: const Color(0xFF14181E),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: Colors.white12),
+      ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: safe,
           isExpanded: true,
           dropdownColor: const Color(0xFF1A2029),
-          items: items.map((e) => DropdownMenuItem(value: e, child: Text('$label: $e', style: const TextStyle(fontSize: 12)))).toList(),
+          items: items
+              .map(
+                (e) => DropdownMenuItem(
+                  value: e,
+                  child: Text('$label: $e', style: const TextStyle(fontSize: 12)),
+                ),
+              )
+              .toList(),
           onChanged: onChanged,
         ),
       ),
     );
   }
+}
 
-  Widget _chart(String title, String l1, Color c1, String l2, Color c2, String k1, String k2, {bool price = false, bool zero = false, String suffix = ''}) {
+class _OiLineChartCard extends StatelessWidget {
+  final List<dynamic> rows;
+  final String title;
+  final String l1;
+  final Color c1;
+  final String l2;
+  final Color c2;
+  final String k1;
+  final String k2;
+  final bool price;
+  final bool zero;
+  final String suffix;
+
+  const _OiLineChartCard({
+    required this.rows,
+    required this.title,
+    required this.l1,
+    required this.c1,
+    required this.l2,
+    required this.c2,
+    required this.k1,
+    required this.k2,
+    this.price = false,
+    this.zero = false,
+    this.suffix = '',
+  });
+
+  String _compact(double v) {
+    final a = v.abs();
+    if (a >= 1000000) return '${(v / 1000000).toStringAsFixed(2)}M';
+    if (a >= 1000) return '${(v / 1000).toStringAsFixed(1)}K';
+    return v.toStringAsFixed(0);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final s1 = <FlSpot>[];
     final s2 = <FlSpot>[];
     double minY = zero ? 0 : double.infinity;
     double maxY = zero ? 0 : -double.infinity;
 
-    for (int i = 0; i < _rows.length; i++) {
-      final r = _m(_rows[i]);
+    for (int i = 0; i < rows.length; i++) {
+      final r = _m(rows[i]);
       final v1 = _d(r[k1]);
       final v2 = _d(r[k2]);
       s1.add(FlSpot(i.toDouble(), v1));
@@ -292,13 +549,23 @@ class _Index32DashboardState extends State<Index32Dashboard> {
 
     return Container(
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: const Color(0xFF14181E), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white12)),
+      decoration: BoxDecoration(
+        color: const Color(0xFF14181E),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white12),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
-          Row(children: [_dot(l1, c1), const SizedBox(width: 14), _dot(l2, c2)]),
+          Row(
+            children: [
+              _LegendDot(label: l1, color: c1),
+              const SizedBox(width: 14),
+              _LegendDot(label: l2, color: c2),
+            ],
+          ),
           const SizedBox(height: 12),
           SizedBox(
             height: 205,
@@ -310,7 +577,9 @@ class _Index32DashboardState extends State<Index32Dashboard> {
                   show: true,
                   drawVerticalLine: false,
                   getDrawingHorizontalLine: (v) => FlLine(
-                    color: (zero && v.abs() < 0.0001) ? Colors.white38 : Colors.white10,
+                    color: (zero && v.abs() < 0.0001)
+                        ? Colors.white38
+                        : Colors.white10,
                     strokeWidth: (zero && v.abs() < 0.0001) ? 1.2 : 1,
                   ),
                 ),
@@ -322,26 +591,44 @@ class _Index32DashboardState extends State<Index32Dashboard> {
                     sideTitles: SideTitles(
                       showTitles: true,
                       reservedSize: 56,
-                      getTitlesWidget: (v, _) => Text('${price ? v.toStringAsFixed(0) : _compact(v)}$suffix', style: const TextStyle(color: Colors.white54, fontSize: 10)),
+                      getTitlesWidget: (v, _) => Text(
+                        '${price ? v.toStringAsFixed(0) : _compact(v)}$suffix',
+                        style: const TextStyle(color: Colors.white54, fontSize: 10),
+                      ),
                     ),
                   ),
                   bottomTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
-                      interval: (_rows.length / 4).clamp(1, double.infinity),
+                      interval: (rows.length / 4).clamp(1, double.infinity),
                       getTitlesWidget: (v, _) {
                         final i = v.toInt();
-                        if (i < 0 || i >= _rows.length) return const SizedBox.shrink();
-                        final ts = _m(_rows[i])['ts_minute'].toString();
+                        if (i < 0 || i >= rows.length) return const SizedBox.shrink();
+                        final ts = _m(rows[i])['ts_minute'].toString();
                         final t = ts.contains(' ') ? ts.split(' ').last : ts;
-                        return Padding(padding: const EdgeInsets.only(top: 6), child: Text(t, style: const TextStyle(color: Colors.white54, fontSize: 10)));
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 6),
+                          child: Text(t, style: const TextStyle(color: Colors.white54, fontSize: 10)),
+                        );
                       },
                     ),
                   ),
                 ),
                 lineBarsData: [
-                  LineChartBarData(spots: s1, isCurved: true, color: c1, barWidth: 2.2, dotData: const FlDotData(show: false)),
-                  LineChartBarData(spots: s2, isCurved: true, color: c2, barWidth: 2.2, dotData: const FlDotData(show: false)),
+                  LineChartBarData(
+                    spots: s1,
+                    isCurved: true,
+                    color: c1,
+                    barWidth: 2.2,
+                    dotData: const FlDotData(show: false),
+                  ),
+                  LineChartBarData(
+                    spots: s2,
+                    isCurved: true,
+                    color: c2,
+                    barWidth: 2.2,
+                    dotData: const FlDotData(show: false),
+                  ),
                 ],
               ),
             ),
@@ -350,13 +637,27 @@ class _Index32DashboardState extends State<Index32Dashboard> {
       ),
     );
   }
+}
 
-  Widget _dot(String label, Color c) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(width: 9, height: 9, decoration: BoxDecoration(color: c, shape: BoxShape.circle)),
-          const SizedBox(width: 5),
-          Text(label, style: const TextStyle(color: Colors.white70, fontSize: 11)),
-        ],
-      );
+class _LegendDot extends StatelessWidget {
+  final String label;
+  final Color color;
+
+  const _LegendDot({required this.label, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 9,
+          height: 9,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 5),
+        Text(label, style: const TextStyle(color: Colors.white70, fontSize: 11)),
+      ],
+    );
+  }
 }
